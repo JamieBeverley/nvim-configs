@@ -2,3 +2,4 @@
 lua/jamie_local/color_overrides.lua
 spell
 .claude
+bin/

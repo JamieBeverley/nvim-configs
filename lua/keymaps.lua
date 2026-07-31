@@ -35,7 +35,7 @@ vim.keymap.set('n', '<leader>yp', function()
 end, { desc = 'Yank relative file path with @ prefix' })
 
 
-vim.keymap.set('n', '<leader>tree', function()
+vim.keymap.set({ 'n', 'i', 'v' }, '<C-B>', function()
     vim.fn.feedkeys(':NvimTreeToggle\n', 'n')
 end, { noremap = true, silent = true, desc = "NvimTreeToggle" })
 
@@ -265,3 +265,8 @@ vim.api.nvim_create_autocmd("FileType", {
 -- vim.keymap.set({'n', 'i', 'v', 'x', 't'}, '<C-B>', SwitchToLastNonTerminalBuffer, { noremap = true, silent = false })
 -- vim.keymap.set({'n', 'i', 'v', 'x', 't'}, '<C-T>', SwitchToLastTerminal, { noremap = true, silent = false })
 --
+--
+--
+
+
+vim.keymap.set("i", "jk", "<Esc>")

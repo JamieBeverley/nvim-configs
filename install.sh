@@ -4,7 +4,7 @@
 sudo apt install xclip
 pip install pyright black isort
 
-npm install -g typescript typescript-language-server
+npm install -g typescript
 
 # install treesitter
 # Either:

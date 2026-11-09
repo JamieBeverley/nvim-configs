@@ -34,7 +34,7 @@ This is a personal Neovim configuration using [lazy.nvim](https://github.com/fol
 
 ## LSP Configuration (`lua/lsp.lua`)
 
-Configured servers: `pyright`, `ts_ls`, `hls` (Haskell), `lua_ls`, `jsonls`, `rust_analyzer` (only when `JAMIE_USES_RUST=TRUE` env var is set).
+Configured servers: `pyright`, `tsgo` or `ts_ls` (picked per project by its local `node_modules/typescript` major version: <7 → `ts_ls`, otherwise `tsgo` via `tsc --lsp --stdio`), `hls` (Haskell), `lua_ls`, `jsonls`, `rust_analyzer` (only when `JAMIE_USES_RUST=TRUE` env var is set).
 
 Format on save is wired up in the `LspAttach` autocmd via `vim.lsp.buf.format()`.
 

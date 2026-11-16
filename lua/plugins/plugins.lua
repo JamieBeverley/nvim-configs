@@ -77,6 +77,12 @@ return {
     claude,
     resize,
     { "rebelot/kanagawa.nvim", lazy = false, priority = 1000 },
+    -- Extra colorschemes for lua/themes.lua; lazy.nvim loads them on :colorscheme
+    { "folke/tokyonight.nvim", lazy = true },
+    { "catppuccin/nvim", name = "catppuccin", lazy = true },
+    { "rose-pine/neovim", name = "rose-pine", lazy = true },
+    { "sainnhe/everforest", lazy = true },
+    { "EdenEast/nightfox.nvim", lazy = true },
     {
         'davidgranstrom/scnvim',
         ft = 'supercollider',

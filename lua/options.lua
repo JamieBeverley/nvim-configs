@@ -2,6 +2,10 @@ vim.opt.title = true
 vim.opt.titlestring = jamie_utils.project_title()
 
 vim.o.number = true
+-- Relative numbers within 12 lines of the cursor, absolute beyond (and on the cursor line)
+-- - relativenumber stays on so the column redraws as the cursor moves
+vim.o.relativenumber = true
+vim.o.statuscolumn = "%s%=%{v:virtnum ? '' : (v:relnum && v:relnum <= 9 ? v:relnum : v:lnum)} "
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
 vim.o.expandtab = true

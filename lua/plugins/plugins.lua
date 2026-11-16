@@ -76,6 +76,7 @@ return {
     -- open_code,
     claude,
     resize,
+    { "rebelot/kanagawa.nvim", lazy = false, priority = 1000 },
     {
         'davidgranstrom/scnvim',
         ft = 'supercollider',

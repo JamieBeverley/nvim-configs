@@ -158,7 +158,7 @@ vim.keymap.set('n', '<leader>lco', vim.lsp.buf.outgoing_calls, { desc = "LSP out
 function _G.set_terminal_keymaps()
     local opts = { buffer = 0 }
     vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
-    vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
+    -- vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
     vim.keymap.set('t', '<C-h>', [[<Cmd>wincmd h<CR>]], opts)
     vim.keymap.set('t', '<C-j>', [[<Cmd>wincmd j<CR>]], opts)
     vim.keymap.set('t', '<C-k>', [[<Cmd>wincmd k<CR>]], opts)
@@ -323,4 +323,5 @@ local function clean_buffers()
     vim.notify(string.format("bc: closed %d buffer(s)", closed))
 end
 
-vim.keymap.set('n', '<leader>bc', clean_buffers, { noremap = true, silent = true, desc = "Close buffers not in git status" })
+vim.keymap.set('n', '<leader>bc', clean_buffers,
+    { noremap = true, silent = true, desc = "Close buffers not in git status" })

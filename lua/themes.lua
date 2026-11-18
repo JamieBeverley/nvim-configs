@@ -20,7 +20,7 @@ M.pairs = {
     rose_pine_dawn   = { nvim = "rose-pine-dawn", wezterm = "rose-pine-dawn" },
 }
 
-M.active = "nordfox"
+M.active = "kanagawa"
 
 M.current = M.pairs[M.active]
 

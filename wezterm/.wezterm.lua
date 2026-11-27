@@ -15,7 +15,8 @@ end
 config.wsl_domains = wsl_domains
 
 -- Look
-config.font = wezterm.font('JetBrains Mono')
+config.font = wezterm.font_with_fallback({ 'JetBrains Mono', 'JetBrainsMono Nerd Font Mono' })
+-- config.font = wezterm.font('JetBrains Mono')
 config.font_size = 11
 -- Theme is picked in ../lua/themes.lua (shared with nvim)
 -- WezTerm runs on Windows, so reach into WSL via its UNC share (config_dir may be a Windows path)

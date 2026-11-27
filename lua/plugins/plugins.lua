@@ -320,6 +320,12 @@ return {
             end,
         },
         {
+            "MeanderingProgrammer/render-markdown.nvim",
+            ft = { "markdown" },
+            dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+            opts = {},
+        },
+        {
             "nvim-telescope/telescope.nvim",
             -- 0.1.8 previewer calls nvim-treesitter master APIs that `main` removed
             tag = 'v0.2.2',

@@ -1,54 +1,40 @@
--- local open_code = {
---     "NickvanDyke/opencode.nvim",
---     dependencies = {
---         -- Recommended for `ask()` and `select()`.
---         -- Required for `snacks` provider.
---         ---@module 'snacks' <- Loads `snacks.nvim` types for configuration intellisense.
---         { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
---     },
---     config = function()
---         ---@type opencode.Opts
---         vim.g.opencode_opts = {
---             -- Your configuration, if any — see `lua/opencode/config.lua`, or "goto definition".
---         }
---
---         -- Required for `opts.events.reload`.
---         vim.o.autoread = true
---
---         -- Recommended/example keymaps.
---         vim.keymap.set({ "n", "x" }, "<C-a>", function() require("opencode").ask("@this: ", { submit = true }) end,
---             { desc = "Ask opencode" })
---         vim.keymap.set({ "n", "x" }, "<C-x>", function() require("opencode").select() end,
---             { desc = "Execute opencode action…" })
---         vim.keymap.set({ "n", "t" }, "<C-t>", function() require("opencode").toggle() end, { desc = "Toggle opencode" })
---
---         vim.keymap.set({ "n", "x" }, "go", function() return require("opencode").operator("@this ") end,
---             { expr = true, desc = "Add range to opencode" })
---         vim.keymap.set("n", "goo", function() return require("opencode").operator("@this ") .. "_" end,
---             { expr = true, desc = "Add line to opencode" })
---
---         vim.keymap.set("n", "<S-C-u>", function() require("opencode").command("session.half.page.up") end,
---             { desc = "opencode half page up" })
---         vim.keymap.set("n", "<S-C-d>", function() require("opencode").command("session.half.page.down") end,
---             { desc = "opencode half page down" })
---
---         -- You may want these if you stick with the opinionated "<C-a>" and "<C-x>" above — otherwise consider "<leader>o".
---         vim.keymap.set("n", "+", "<C-a>", { desc = "Increment", noremap = true })
---         vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement", noremap = true })
---     end,
--- }
---
-
 local claude = {
     "greggh/claude-code.nvim",
     dependencies = {
         "nvim-lua/plenary.nvim", -- Required for git operations
     },
     config = function()
+        -- Only these environment variables are passed through to the Claude CLI.
+        -- `env -i` starts from an empty environment; each approved var is re-added
+        -- from the current shell env. Edit this list to allow/deny vars.
+        local allowed_env = {
+            "COLORTERM",
+            "HOME", -- config + credentials location
+            "LANG",
+            "PATH", -- needed to find node / claude / git
+            "SHELL",
+            "SSL_CERT_FILE",
+            "TERM", -- terminal type for rendering
+            "USER",
+        }
+        local env_assignments = {}
+        for _, name in ipairs(allowed_env) do
+            table.insert(env_assignments, string.format('%s="$%s"', name, name))
+        end
+        -- Name each session after the directory nvim was opened from, plus the
+        -- time the session was opened (evaluated in the shell, so it reflects
+        -- when the terminal actually launched rather than nvim startup)
+        -- local claude_cmd = 'claude --name "$(basename $(pwd))-$(date +%Y%m%d%H%M%S)"'
+        local claude_cmd = 'claude --name "$(basename $(pwd))"'
+        local command = string.format("env -i %s bash -c '%s'",
+            table.concat(env_assignments, " "), claude_cmd)
+
         require("claude-code").setup(
             {
-                -- Name each session after the project (git root name, or cwd name outside git repos)
-                command = "bash -c 'claude --name \"$(basename $(git rev-parse --show-toplevel 2>/dev/null || pwd))\"'",
+                command = command,
+                git = {
+                    use_git_root = false, -- Open Claude in nvim's cwd, not the git repo root
+                },
                 command_variants = {
                     continue = "--continue",
                     resume = "--resume",
@@ -90,6 +76,13 @@ return {
     -- open_code,
     claude,
     resize,
+    { "rebelot/kanagawa.nvim", lazy = false, priority = 1000 },
+    -- Extra colorschemes for lua/themes.lua; lazy.nvim loads them on :colorscheme
+    { "folke/tokyonight.nvim", lazy = true },
+    { "catppuccin/nvim", name = "catppuccin", lazy = true },
+    { "rose-pine/neovim", name = "rose-pine", lazy = true },
+    { "sainnhe/everforest", lazy = true },
+    { "EdenEast/nightfox.nvim", lazy = true },
     {
         'davidgranstrom/scnvim',
         ft = 'supercollider',
@@ -301,19 +294,35 @@ return {
         { "folke/which-key.nvim" },
         { "sharkdp/fd" },
         {
+            -- the `main` branch is the rewrite; `master` does not support nvim 0.12
             "nvim-treesitter/nvim-treesitter",
-            build = function()
-                require("nvim-treesitter.install").update({ with_sync = true })()
+            branch = "main",
+            lazy = false,
+            build = ":TSUpdate",
+            config = function()
+                require("nvim-treesitter").install({
+                    "javascript", "python", "typescript", "html", "css", "lua",
+                    "markdown", "markdown_inline",
+                })
+                -- `main` no longer enables highlight/indent for you
+                -- filetypes where nvim's builtin indent script beats the TS queries
+                local builtin_indent = { python = true }
+                vim.api.nvim_create_autocmd("FileType", {
+                    callback = function(args)
+                        if not pcall(vim.treesitter.start, args.buf) then
+                            return
+                        end
+                        if not builtin_indent[args.match] then
+                            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                        end
+                    end,
+                })
             end,
-            opts = {
-                ensure_installed = { "javascript", "python", "typescript", "html", "css", "lua" },
-                highlight = { enable = true },
-                indent = { enable = true },
-            }
         },
         {
             "nvim-telescope/telescope.nvim",
-            tag = '0.1.8',
+            -- 0.1.8 previewer calls nvim-treesitter master APIs that `main` removed
+            tag = 'v0.2.2',
             dependencies = { 'nvim-lua/plenary.nvim', 'nvim-treesitter/nvim-treesitter', 'sharkdp/fd' }
         },
         { "nvim-tree/nvim-web-devicons", opts = {} },

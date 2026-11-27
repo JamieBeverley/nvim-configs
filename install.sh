@@ -4,7 +4,11 @@
 sudo apt install xclip
 pip install pyright black isort
 
-npm install -g typescript typescript-language-server
+npm install -g typescript
+
+# install treesitter CLI (nvim-treesitter `main` uses it to build parsers)
+# build from source: the prebuilt npm binary needs a newer glibc than older ubuntu has
+cargo install --locked tree-sitter-cli
 
 # Install lua language server
 mkdir lua-language-server && cd lua-language-server

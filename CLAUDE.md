@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a personal Neovim configuration using [lazy.nvim](https://github.com/folke/lazy.nvim) as the plugin manager. All configuration is written in Lua.
 
+It also holds the WezTerm config (`wezterm/.wezterm.lua`), which shares its color theme with nvim.
+
 ## Architecture
 
 **Entry point:** `init.lua` requires six modules in order:
@@ -14,11 +16,22 @@ This is a personal Neovim configuration using [lazy.nvim](https://github.com/fol
 3. `options` — editor settings
 4. `keymaps` — all custom keybindings
 5. `lsp` — LSP client setup and none-ls formatters
-6. `theme` — colorscheme (`lunaperche`)
+6. `theme` — applies the colorscheme picked in `lua/themes.lua`
 
 **Plugin definitions:** all plugins and their `config`/`opts` are declared in `lua/plugins/plugins.lua` as a single lazy.nvim spec table.
 
 **Local overrides:** `lua/jamie_local/color_overrides.lua` maps specific repo paths to emoji characters for the terminal title. This file is gitignored-style personal content — don't modify it unless the user asks.
+
+## Themes and WezTerm
+
+- `lua/themes.lua` - paired nvim/wezterm theme names (`M.pairs`); `M.active` selects the current one
+  - Plain Lua table with no `vim`/`wezterm` globals, so both tools can load it
+  - Extra colorschemes (tokyonight, catppuccin, rose-pine, everforest, nightfox) are lazy-loaded plugins in `plugins.lua`
+- `wezterm/.wezterm.lua` - WezTerm config; WezTerm runs on Windows and targets the `WSL:Ubuntu` domain
+  - Loads `themes.lua` via `dofile()` on the `\\wsl$\Ubuntu\...` UNC path and watches it for reloads
+  - Tab bar disabled; some default keys (`Alt+Enter`, `Ctrl+Tab`, `Ctrl+Shift+T`) unbound to free them for nvim
+  - `Ctrl+Alt+T` opens a new window in WSL at `~`
+- Adding a theme: add a pair to `M.pairs` with names valid for both `:colorscheme` and `config.color_scheme`
 
 ## Key Plugins
 
@@ -34,7 +47,7 @@ This is a personal Neovim configuration using [lazy.nvim](https://github.com/fol
 
 ## LSP Configuration (`lua/lsp.lua`)
 
-Configured servers: `pyright`, `ts_ls`, `hls` (Haskell), `lua_ls`, `jsonls`, `rust_analyzer` (only when `JAMIE_USES_RUST=TRUE` env var is set).
+Configured servers: `pyright`, `tsgo` or `ts_ls` (picked per project by its local `node_modules/typescript` major version: <7 → `ts_ls`, otherwise `tsgo` via `tsc --lsp --stdio`), `hls` (Haskell), `lua_ls`, `jsonls`, `rust_analyzer` (only when `JAMIE_USES_RUST=TRUE` env var is set).
 
 Format on save is wired up in the `LspAttach` autocmd via `vim.lsp.buf.format()`.
 

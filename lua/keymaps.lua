@@ -8,10 +8,23 @@ vim.keymap.set('n', '<leader>fh', telescope_builtin.help_tags, { desc = 'Telesco
 
 vim.keymap.set({ 'n', 'i', 'v', 'x', 't' }, '<C-P>', function() telescope_builtin.find_files({ hidden = true }) end,
     { noremap = true, silent = false })
+-- rg always searches directories passed explicitly, even if gitignored, so this
+-- surfaces ./worktree-* while still respecting each worktree's own .gitignore
+local function grep_search_dirs()
+    local worktrees = vim.tbl_filter(function(p) return vim.fn.isdirectory(p) == 1 end,
+        vim.fn.glob('worktree-*', false, true))
+    if #worktrees == 0 then
+        return nil
+    end
+    table.insert(worktrees, 1, '.')
+    return worktrees
+end
+
 local last_grep_query = ""
 vim.keymap.set({ 'n', 'i', 'v', 'x', 't' }, '<C-G>', function()
     telescope_builtin.live_grep({
         additional_args = { "--hidden" },
+        search_dirs = grep_search_dirs(),
         default_text = last_grep_query,
         attach_mappings = function(prompt_bufnr, _)
             local action_state = require('telescope.actions.state')
@@ -34,8 +47,17 @@ vim.keymap.set('n', '<leader>yp', function()
     vim.fn.setreg('+', '@' .. rel)
 end, { desc = 'Yank relative file path with @ prefix' })
 
+-- Jump-to diagnostic (lsp errors)
+vim.keymap.set("n", "]d", function()
+    vim.diagnostic.jump({ count = 1, float = true })
+end, { desc = "Next diagnostic" })
 
-vim.keymap.set({ 'n', 'i', 'v' }, '<C-B>', function()
+vim.keymap.set("n", "[d", function()
+    vim.diagnostic.jump({ count = -1, float = true })
+end, { desc = "Previous diagnostic" })
+
+-- toggle tree
+vim.keymap.set('n', '<leader>tree', function()
     vim.fn.feedkeys(':NvimTreeToggle\n', 'n')
 end, { noremap = true, silent = true, desc = "NvimTreeToggle" })
 
@@ -136,7 +158,7 @@ vim.keymap.set('n', '<leader>lco', vim.lsp.buf.outgoing_calls, { desc = "LSP out
 function _G.set_terminal_keymaps()
     local opts = { buffer = 0 }
     vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
-    vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
+    -- vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
     vim.keymap.set('t', '<C-h>', [[<Cmd>wincmd h<CR>]], opts)
     vim.keymap.set('t', '<C-j>', [[<Cmd>wincmd j<CR>]], opts)
     vim.keymap.set('t', '<C-k>', [[<Cmd>wincmd k<CR>]], opts)
@@ -265,8 +287,41 @@ vim.api.nvim_create_autocmd("FileType", {
 -- vim.keymap.set({'n', 'i', 'v', 'x', 't'}, '<C-B>', SwitchToLastNonTerminalBuffer, { noremap = true, silent = false })
 -- vim.keymap.set({'n', 'i', 'v', 'x', 't'}, '<C-T>', SwitchToLastTerminal, { noremap = true, silent = false })
 --
---
---
 
+-- <leader>bc "buffer clean": close every file buffer that git doesn't report as
+-- staged or unstaged. Modified, unnamed and special (terminal, help, ...) buffers are kept.
+local function clean_buffers()
+    local root = vim.fn.systemlist('git -C ' .. vim.fn.shellescape(vim.fn.getcwd()) .. ' rev-parse --show-toplevel')
+    if vim.v.shell_error ~= 0 or #root == 0 then
+        vim.notify("bc: not in a git repository", vim.log.levels.WARN)
+        return
+    end
+    root = root[1]
 
-vim.keymap.set("i", "jk", "<Esc>")
+    local keep = {}
+    for _, line in ipairs(vim.fn.systemlist('git -C ' .. vim.fn.shellescape(root) .. ' status --porcelain')) do
+        local path = line:sub(4)
+        -- renames are reported as "old -> new"; keep the destination
+        path = path:match('%s%->%s(.*)$') or path
+        path = path:gsub('^"(.*)"$', '%1')
+        keep[vim.fn.fnamemodify(root .. '/' .. path, ':p')] = true
+    end
+
+    local closed = 0
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        local name = vim.api.nvim_buf_get_name(buf)
+        if vim.api.nvim_buf_is_loaded(buf)
+            and vim.bo[buf].buftype == ''
+            and not vim.bo[buf].modified
+            and name ~= ''
+            and not keep[vim.fn.fnamemodify(name, ':p')]
+        then
+            vim.cmd('bdelete ' .. buf)
+            closed = closed + 1
+        end
+    end
+    vim.notify(string.format("bc: closed %d buffer(s)", closed))
+end
+
+vim.keymap.set('n', '<leader>bc', clean_buffers,
+    { noremap = true, silent = true, desc = "Close buffers not in git status" })

@@ -27,10 +27,11 @@ It also holds the WezTerm config (`wezterm/.wezterm.lua`), which shares its colo
 - `lua/themes.lua` - paired nvim/wezterm theme names (`M.pairs`); `M.active` selects the current one
   - Plain Lua table with no `vim`/`wezterm` globals, so both tools can load it
   - Extra colorschemes (tokyonight, catppuccin, rose-pine, everforest, nightfox) are lazy-loaded plugins in `plugins.lua`
-- `wezterm/.wezterm.lua` - WezTerm config; WezTerm runs on Windows and targets the `WSL:Ubuntu` domain
-  - Loads `themes.lua` via `dofile()` on the `\\wsl$\Ubuntu\...` UNC path and watches it for reloads
+- `wezterm/.wezterm.lua` - WezTerm config, shared by Windows (targeting the `WSL:Ubuntu` domain) and native Linux; detects Windows via `wezterm.target_triple`
+  - Linux: symlinked to `~/.config/wezterm/wezterm.lua` by `install.sh`
+  - Loads `themes.lua` via `dofile()` (Windows: `\\wsl$\Ubuntu\...` UNC path; Linux: `~/.config/nvim/lua/themes.lua`) and watches it for reloads
   - Tab bar disabled; some default keys (`Alt+Enter`, `Ctrl+Tab`, `Ctrl+Shift+T`) unbound to free them for nvim
-  - `Ctrl+Alt+T` opens a new window in WSL at `~`
+  - `Ctrl+Alt+T` opens a new window at `~` (in WSL on Windows)
 - Adding a theme: add a pair to `M.pairs` with names valid for both `:colorscheme` and `config.color_scheme`
 
 ## Key Plugins

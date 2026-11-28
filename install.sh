@@ -36,3 +36,6 @@ npm i -g purescript-language-server
 # yaml lsp
 npm install -g yaml-language-server
 
+
+# wezterm (native linux): point it at the repo config. On Windows, copy/link wezterm/.wezterm.lua to %USERPROFILE%\.wezterm.lua
+mkdir -p ~/.config/wezterm && ln -sf ~/.config/nvim/wezterm/.wezterm.lua ~/.config/wezterm/wezterm.lua

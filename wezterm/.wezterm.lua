@@ -18,6 +18,8 @@ config.wsl_domains = wsl_domains
 config.font = wezterm.font_with_fallback({ 'JetBrains Mono', 'JetBrainsMono Nerd Font Mono' })
 -- config.font = wezterm.font('JetBrains Mono')
 config.font_size = 11
+-- Silence the "no fonts contain glyphs" toast (newer devicons outrun the installed Nerd Font)
+config.warn_about_missing_glyphs = false
 -- Theme is picked in ../lua/themes.lua (shared with nvim)
 -- WezTerm runs on Windows, so reach into WSL via its UNC share (config_dir may be a Windows path)
 local themes_path = [[\\wsl$\Ubuntu\home\jamie\.config\nvim\lua\themes.lua]]

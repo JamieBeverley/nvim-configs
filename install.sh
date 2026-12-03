@@ -6,12 +6,9 @@ pip install pyright black isort
 
 npm install -g typescript
 
-# install treesitter
-# Either:
-# cargo install tree-sitter-cli
-# or:
-# (older ubuntu couldn't use npm package for this, building w/ rust seemed to work)
-npm i -g tree-sitter-cli
+# install treesitter CLI (nvim-treesitter `main` uses it to build parsers)
+# build from source: the prebuilt npm binary needs a newer glibc than older ubuntu has
+cargo install --locked tree-sitter-cli
 
 # Install lua language server
 mkdir lua-language-server && cd lua-language-server
@@ -39,3 +36,6 @@ npm i -g purescript-language-server
 # yaml lsp
 npm install -g yaml-language-server
 
+
+# wezterm (native linux): point it at the repo config. On Windows, copy/link wezterm/.wezterm.lua to %USERPROFILE%\.wezterm.lua
+mkdir -p ~/.config/wezterm && ln -sf ~/.config/nvim/wezterm/.wezterm.lua ~/.config/wezterm/wezterm.lua

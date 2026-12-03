@@ -3,16 +3,21 @@ local act = wezterm.action
 local config = wezterm.config_builder()
 wezterm.log_info('repo config loaded: wsl.exe --cd binding')
 
--- Must match a name from `wsl.exe -l`
-config.default_domain = 'WSL:Ubuntu'
+-- Same file is used on Windows (reaching into WSL) and native Linux (symlinked to ~/.config/wezterm/wezterm.lua)
+local is_windows = wezterm.target_triple:find('windows') ~= nil
 
-local wsl_domains = wezterm.default_wsl_domains()
-for _, dom in ipairs(wsl_domains) do
-    if dom.name == 'WSL:Ubuntu' then
-        dom.default_cwd = '/home/jamie'
+if is_windows then
+    -- Must match a name from `wsl.exe -l`
+    config.default_domain = 'WSL:Ubuntu'
+
+    local wsl_domains = wezterm.default_wsl_domains()
+    for _, dom in ipairs(wsl_domains) do
+        if dom.name == 'WSL:Ubuntu' then
+            dom.default_cwd = '/home/jamie'
+        end
     end
+    config.wsl_domains = wsl_domains
 end
-config.wsl_domains = wsl_domains
 
 -- Look
 config.font = wezterm.font_with_fallback({ 'JetBrains Mono', 'JetBrainsMono Nerd Font Mono' })
@@ -21,8 +26,10 @@ config.font_size = 11
 -- Silence the "no fonts contain glyphs" toast (newer devicons outrun the installed Nerd Font)
 config.warn_about_missing_glyphs = false
 -- Theme is picked in ../lua/themes.lua (shared with nvim)
--- WezTerm runs on Windows, so reach into WSL via its UNC share (config_dir may be a Windows path)
-local themes_path = [[\\wsl$\Ubuntu\home\jamie\.config\nvim\lua\themes.lua]]
+-- On Windows, reach into WSL via its UNC share (config_dir may be a Windows path)
+local themes_path = is_windows
+    and [[\\wsl$\Ubuntu\home\jamie\.config\nvim\lua\themes.lua]]
+    or wezterm.home_dir .. '/.config/nvim/lua/themes.lua'
 wezterm.add_to_config_reload_watch_list(themes_path)
 config.color_scheme = dofile(themes_path).current.wezterm
 
@@ -50,10 +57,12 @@ config.keys = {
     {
         key = 't',
         mods = 'CTRL|ALT',
-        action = act.SpawnCommandInNewWindow {
-            domain = { DomainName = 'local' },
-            args = { 'wsl.exe', '--distribution', 'Ubuntu', '--cd', '~' },
-        }
+        action = is_windows
+            and act.SpawnCommandInNewWindow {
+                domain = { DomainName = 'local' },
+                args = { 'wsl.exe', '--distribution', 'Ubuntu', '--cd', '~' },
+            }
+            or act.SpawnCommandInNewWindow { cwd = wezterm.home_dir }
     },
 }
 
